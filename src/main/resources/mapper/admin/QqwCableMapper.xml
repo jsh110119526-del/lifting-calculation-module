@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.lifting.admin.mapper.QqwCableMapper">
+
+    <select id="getCable3" resultType="org.lifting.admin.domain.vo.QqWCabledetailsVo">
+        SELECT
+            <choose>
+                <when test="@org.lifting.common.mybatis.helper.DataBaseHelper@isMySql()">
+                    i1.`data` AS diameter,
+                    i2.`data` AS breakForce,
+                </when>
+                <otherwise>
+                    i1."data" AS diameter,
+                    i2."data" AS breakForce,
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="@org.lifting.common.mybatis.helper.DataBaseHelper@isMySql()">
+                    i3.`data` AS strength,
+                    i4.`data` AS weight,
+                </when>
+                <otherwise>
+                    i3."data" AS strength,
+                    i4."data" AS weight,
+                </otherwise>
+            </choose>
+            i0.name AS type
+        FROM qqw_series AS i0
+        LEFT OUTER JOIN qqw_product AS i
+            ON i0.id = i.series_id
+           AND i0.name = #{type}
+        <choose>
+            <when test="@org.lifting.common.mybatis.helper.DataBaseHelper@isMySql()">
+                LEFT OUTER JOIN qqw_attribution AS i1
+                    ON i.id = i1.product_id
+                   AND i1.`field` = '钢丝绳公称直径'
+                LEFT OUTER JOIN qqw_attribution AS i2
+                    ON i.id = i2.product_id
+                   AND i2.`field` = '钢丝绳最小破断力'
+                LEFT OUTER JOIN qqw_attribution AS i3
+                    ON i.id = i3.product_id
+                   AND i3.`field` = '钢丝绳公称抗拉强度'
+                LEFT OUTER JOIN qqw_attribution AS i4
+                    ON i.id = i4.product_id
+                   AND i4.`field` = '钢丝绳参考重量'
+            </when>
+            <otherwise>
+                LEFT OUTER JOIN qqw_attribution AS i1
+                    ON i.id = i1.product_id
+                   AND i1."field" = '钢丝绳公称直径'
+                LEFT OUTER JOIN qqw_attribution AS i2
+                    ON i.id = i2.product_id
+                   AND i2."field" = '钢丝绳最小破断力'
+                LEFT OUTER JOIN qqw_attribution AS i3
+                    ON i.id = i3.product_id
+                   AND i3."field" = '钢丝绳公称抗拉强度'
+                LEFT OUTER JOIN qqw_attribution AS i4
+                    ON i.id = i4.product_id
+                   AND i4."field" = '钢丝绳参考重量'
+            </otherwise>
+        </choose>
+        WHERE i.hide_time IS NULL
+          AND i.delete_time IS NULL
+          AND
+          <choose>
+              <when test="@org.lifting.common.mybatis.helper.DataBaseHelper@isMySql()">
+                  i3.`data` = #{strength}
+              </when>
+              <otherwise>
+                  CAST(i3."data" AS VARCHAR) = #{strength}
+              </otherwise>
+          </choose>
+    </select>
+</mapper>
